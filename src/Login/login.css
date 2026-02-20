@@ -1,0 +1,108 @@
+  .login-container {
+    display: flex;
+    height: 100vh;
+  }
+  
+  /* Sidebar Styles */
+  .sidebar {
+    width: 30%;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  
+  .login-logo {
+    font-size: 2rem;
+    color: #6366f1;
+    display: flex;
+    align-items: center;
+  }
+  
+  .login-description {
+    margin-top: 1rem;
+    color: #555;
+  }
+  
+  .google-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #000;
+    color: white;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  
+  .google-login .google-logo {
+    height: 20px;
+    margin-right: 10px;
+  }
+  
+  /* Task Manager Section */
+  .task-manager {
+    position: relative; /* Enable positioning for ellipses and image */
+    width: 70%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    overflow: hidden; /* Ensure decorations don't overflow */
+  }
+  
+  /* Static Image */
+  .task-manager-image {
+      max-width: 90%;
+      max-height: 90%;
+      right: 0px;
+      position: absolute;
+      z-index: 2;
+      top: 111px;
+  }
+  
+  /* Decorative Ellipses */
+  .ellipse {
+    position: absolute;
+    border-radius: 50%;
+    z-index: 1;
+  }
+  
+  /* Large Ellipse */
+  .ellipse.large {
+    width: 1147px;
+    height: 1147px;
+    top: 57px;
+    left: 700px;
+    opacity: 0.5;
+    border: 1px solid #5C55E5;
+    overflow: hidden;
+    z-index: 1;
+  }
+  
+  /* Medium Ellipse */
+  .ellipse.medium {
+    width: 700px;
+    height: 700px;
+    top: 131px;
+    left: 774px;
+    gap: 0px;
+    opacity: 0.5;
+    border: 1px solid #5C55E5;
+    overflow: hidden;
+    z-index: 1;
+  }
+  
+  /* Small Ellipse */
+  .ellipse.small {
+    width: 500px;
+    height: 500px;
+    top: 228px;
+    left: 874px;
+    border: 1px solid #5C55E5;
+    overflow: hidden;
+    z-index: 1;
+  }
+  
