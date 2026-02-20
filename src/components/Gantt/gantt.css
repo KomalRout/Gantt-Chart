@@ -1,14 +1,43 @@
-task-bar-container {
-  position: absolute;
+.gantt-container {
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  height: 100%;
+  overflow-x: hidden;
+}
+.task-bar-container {
+  width: 30%;
+  height: 100vh;
+  border-right: 1px solid #0000001a;
+}
+
+.task-bar-title {
+  width: 100%;
+  height: 34px;
+  background-color: #eaeaff;
+  border-bottom: 1px solid #0000001a;
+}
+
+.task-bar-desc {
+  width: 100%;
+  height: 50px;
+  border-bottom: 1px solid #0000001a;
+}
+
+.task-title {
+  width: 100%;
+  height: 40px;
+  background-color: #eaeaff;
+  border-bottom: 1px solid #0000001a;
+}
+.task-subTask {
+  width: 100%;
+  height: 34px;
+  border-bottom: 1px solid #0000001a;
 }
 .timeline-container {
   display: flex;
   flex-direction: row;
   min-height: 100vh;
+  width: 70%;
+  overflow-x: auto;
 }
 
 .week-container {
