@@ -1,0 +1,13 @@
+.user-profile {
+  width: 186px;
+  height: 53px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.user-img {
+  width: 53px;
+  height: 53px;
+  border-radius: 30px;
+}

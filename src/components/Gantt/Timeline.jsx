@@ -11,15 +11,15 @@ const Timeline = () => {
     toSelectMonth: new Date().getMonth().toString(),
     toSelectDay: new Date().getDate().toString(),
   };
-  console.log(timeRange);
-  const startMonth = new Date(
-    parseInt(timeRange.fromSelectYear),
-    timeRange.fromSelectMonth,
-  );
-  const endMonth = new Date(
-    parseInt(timeRange.toSelectYear),
-    timeRange.toSelectMonth,
-  );
+
+  // const startMonth = new Date(
+  //   parseInt(timeRange.fromSelectYear),
+  //   timeRange.fromSelectMonth,
+  // );
+  // const endMonth = new Date(
+  //   parseInt(timeRange.toSelectYear),
+  //   timeRange.toSelectMonth,
+  // );
 
   const startDay = new Date(
     parseInt(timeRange.fromSelectYear),
@@ -31,19 +31,14 @@ const Timeline = () => {
     timeRange.toSelectMonth,
     timeRange.toSelectDay,
   );
-  let month = new Date(startMonth);
-  console.log("startDay: ", startDay);
-  console.log("endDay: ", endDay);
-  console.log("startMonth: ", startMonth);
-  console.log("endMonth: ", endMonth);
-  console.log("dayDiff: ", dayDiff(new Date(startDay), new Date(endDay)));
+  // let month = new Date(startMonth);
 
-  function dayDiff(startDate, endDate) {
-    const difference =
-      new Date(endDate).getTime() - new Date(startDate).getTime();
-    const days = Math.ceil(difference / (1000 * 3600 * 24)) + 1;
-    return days;
-  }
+  // function dayDiff(startDate, endDate) {
+  //   const difference =
+  //     new Date(endDate).getTime() - new Date(startDate).getTime();
+  //   const days = Math.ceil(difference / (1000 * 3600 * 24)) + 1;
+  //   return days;
+  // }
 
   function getFormattedWeekRanges(start, end) {
     const results = [];
@@ -82,10 +77,8 @@ const Timeline = () => {
     return results;
   }
 
-  //console.log("weekRange: ", getFormattedWeekRanges(startDay, endDay));
   const weekRanges = getFormattedWeekRanges(startDay, endDay);
 
-  console.table("numMonths: ", month, weekRanges);
   return (
     <div className="timeline-container">
       {weekRanges?.map((weekObj, index) => (

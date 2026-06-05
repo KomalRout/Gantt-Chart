@@ -1,6 +1,8 @@
 .gantt-container {
   display: flex;
   overflow-x: hidden;
+  margin: 20px;
+  border: 1px solid #d0d0d9;
 }
 .task-bar-container {
   width: 30%;
@@ -26,7 +28,17 @@
   height: 40px;
   background-color: #eaeaff;
   border-bottom: 1px solid #0000001a;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
 }
+
+.action-btns {
+  gap: 15px;
+  display: flex;
+}
+
 .task-subTask {
   width: 100%;
   height: 34px;

@@ -1,24 +1,31 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { getAuth } from 'firebase/auth';
-import { setUserDetails } from "./todoGanttChartSlice";
+import { getAuth } from "firebase/auth";
 import { useDispatch } from "react-redux";
+import { setUserDetails } from "./appUserSlice";
 
 const useProtectedRoute = () => {
-    const navigate = useNavigate();
-    const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-    useEffect(() => {
-        getAuth().onAuthStateChanged((user) => {
-            if(user){
-              console.log("userLoggedIn",user);
-              dispatch(setUserDetails({displayName: user.displayName, photoUrl: user.photoURL}));
-            }else{
-              console.log('Not Logged In',user);
-              navigate('/');
-            }
-          })
-    },[navigate]);
-}
-
+  useEffect(() => {
+    const auth = getAuth();
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      if (user) {
+        dispatch(
+          setUserDetails({
+            displayName: user.displayName,
+            photoUrl: user.photoURL,
+          }),
+        );
+        console.log("useeffect");
+      } else {
+        console.log("Not Logged In", user);
+        navigate("/");
+      }
+    });
+    return () => unsubscribe();
+  }, [dispatch, navigate]);
+};
+console.log("render");
 export default useProtectedRoute;
