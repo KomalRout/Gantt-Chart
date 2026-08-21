@@ -20,7 +20,11 @@ const Login = () => {
           className="mt-6 flex items-center justify-center bg-black text-white py-3 px-6 rounded-md hover:bg-gray-800 transition"
           onClick={loginWithGoogle}
         >
-          <img src="google.svg" alt="Google" className="h-5 mr-3" />
+          <img
+            src="/public/assets/google.svg"
+            alt="Google"
+            className="h-5 mr-3"
+          />
           Continue with Google
         </button>
       </div>

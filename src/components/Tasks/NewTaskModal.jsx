@@ -23,24 +23,52 @@ import { useState } from "react";
 
 const colors = ["#EC4899", "#6366F1", "#22C55E", "#F97316", "#14B8A6"];
 
-export default function NewTaskModal({ open, cancel, onSave }) {
-  const [formState, setFormState] = useState({
-    taskName: "",
-    status: "TODO",
-    startDate: "",
-    endDate: "",
-    description: "",
-    assignees: "",
-    progress: 0,
-    priority: "LOW",
-    color: 0,
-    isFormValid: false,
+export default function NewTaskModal({
+  open,
+  cancel,
+  onSave,
+  title = "New Task",
+  initialData = null,
+}) {
+  const isEditMode = Boolean(initialData);
+
+  const [formState, setFormState] = useState(() => {
+    if (initialData) {
+      return {
+        taskName: initialData.taskName || "",
+        status: initialData.status || "TODO",
+        startDate: initialData.startDate || "",
+        endDate: initialData.endDate || "",
+        description: initialData.description || "",
+        assignees: initialData.assignees || "",
+        progress: initialData.progress || 0,
+        priority: initialData.priority || "LOW",
+        color:
+          colors.indexOf(initialData.color) !== -1
+            ? colors.indexOf(initialData.color)
+            : 0, // convert hex back to index
+        isFormValid: false,
+      };
+    }
+    return {
+      taskName: "",
+      status: "TODO",
+      startDate: "",
+      endDate: "",
+      description: "",
+      assignees: "",
+      progress: 0,
+      priority: "LOW",
+      color: 0,
+      isFormValid: false,
+    };
   });
 
   const handleFormAction = async (event) => {
     event.preventDefault();
 
     const task = {
+      ...(isEditMode && { id: initialData.id }), // 👈 keep id for updates
       taskName: formState.taskName,
       status: formState.status,
       startDate: formState.startDate,
@@ -49,19 +77,26 @@ export default function NewTaskModal({ open, cancel, onSave }) {
       assignees: formState.assignees,
       progress: formState.progress,
       priority: formState.priority,
-      color: ["#EC4899", "#6366F1", "#22C55E", "#F97316", "#14B8A6"][
-        formState.color
-      ],
-      isOpen: false,
-      subTask: [],
-      createdAt: new Date().toISOString(),
+      color: colors[formState.color],
+      isOpen: initialData?.isOpen ?? false,
+      subTask: initialData?.subTask ?? [],
+      createdAt: initialData?.createdAt ?? new Date().toISOString(),
+      ...(isEditMode && { updatedAt: new Date().toISOString() }),
     };
-    console.log("New Task Data:", task);
-    if (onSave) {
-      await onSave(task);
+    if (title !== "New Subtask") {
+      if (onSave) {
+        await onSave(task);
+      }
+    } else {
+      // eslint-disable-next-line no-unused-vars
+      const { isOpen, subTask, ...taskWithoutOpenAndSubtask } = task;
+      if (onSave) {
+        await onSave(taskWithoutOpenAndSubtask);
+      }
     }
+    cancel();
   };
-  console.log("New Task Data:", formState);
+
   return (
     <Dialog
       open={open}
@@ -88,7 +123,7 @@ export default function NewTaskModal({ open, cancel, onSave }) {
         }}
       >
         <Typography fontWeight={600} fontSize={18}>
-          New Task
+          {title}
         </Typography>
         <IconButton onClick={cancel} sx={{ color: "#fff" }}>
           <CloseIcon />
@@ -270,7 +305,7 @@ export default function NewTaskModal({ open, cancel, onSave }) {
                 "&:hover": { background: "#4F46E5" },
               }}
             >
-              Create
+              {isEditMode ? "Update" : "Create"}
             </Button>
 
             <Button
@@ -296,4 +331,6 @@ NewTaskModal.propTypes = {
   open: PropTypes.bool.isRequired,
   cancel: PropTypes.func.isRequired,
   onSave: PropTypes.func,
+  title: PropTypes.string,
+  initialData: PropTypes.object,
 };
