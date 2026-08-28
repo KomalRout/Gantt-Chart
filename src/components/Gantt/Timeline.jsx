@@ -1,45 +1,6 @@
-const Timeline = () => {
-  //   function daysToMilliseconds(days) {
-  //     return days * 24 * 60 * 60 * 1000;
-  //   }
+import PropTypes from "prop-types";
 
-  const timeRange = {
-    fromSelectYear: "2025",
-    fromSelectMonth: "11",
-    fromSelectDay: "1",
-    toSelectYear: new Date().getFullYear().toString(),
-    toSelectMonth: new Date().getMonth().toString(),
-    toSelectDay: new Date().getDate().toString(),
-  };
-
-  // const startMonth = new Date(
-  //   parseInt(timeRange.fromSelectYear),
-  //   timeRange.fromSelectMonth,
-  // );
-  // const endMonth = new Date(
-  //   parseInt(timeRange.toSelectYear),
-  //   timeRange.toSelectMonth,
-  // );
-
-  const startDay = new Date(
-    parseInt(timeRange.fromSelectYear),
-    timeRange.fromSelectMonth,
-    timeRange.fromSelectDay,
-  );
-  const endDay = new Date(
-    parseInt(timeRange.toSelectYear),
-    timeRange.toSelectMonth,
-    timeRange.toSelectDay,
-  );
-  // let month = new Date(startMonth);
-
-  // function dayDiff(startDate, endDate) {
-  //   const difference =
-  //     new Date(endDate).getTime() - new Date(startDate).getTime();
-  //   const days = Math.ceil(difference / (1000 * 3600 * 24)) + 1;
-  //   return days;
-  // }
-
+const Timeline = ({ startDay, endDay, dayWidth = 34 }) => {
   function getFormattedWeekRanges(start, end) {
     const results = [];
     let currentStart = new Date(start);
@@ -52,21 +13,16 @@ const Timeline = () => {
     while (currentStart <= end) {
       let weekDays = [];
       let weekStartRef = new Date(currentStart);
+      let weekEndRef = new Date(currentStart);
 
-      // Loop for 7 days or until the global end date is reached
       for (let i = 0; i < 7; i++) {
         if (currentStart > end) break;
-
-        // Extract only the day part ("01", "25", etc.)
         const dayStr = currentStart.getDate().toString().padStart(2, "0");
         weekDays.push(dayStr);
-
-        // Record the last date of this specific week for the label
-        var weekEndRef = new Date(currentStart);
+        weekEndRef = new Date(currentStart);
         currentStart.setDate(currentStart.getDate() + 1);
       }
 
-      // Format: "Dec 25 - Dec 31"
       const rangeLabel = `${formatter.format(weekStartRef)} - ${formatter.format(weekEndRef)}`;
 
       results.push({
@@ -81,16 +37,17 @@ const Timeline = () => {
 
   return (
     <div className="timeline-container">
-      {weekRanges?.map((weekObj, index) => (
-        <div key={`week-container-${index}`} className="week-container">
-          <div key={`week-range-${index}`} className="week-range">
+      {weekRanges?.map((weekObj, weekIndex) => (
+        <div key={`week-container-${weekIndex}`} className="week-container">
+          <div className="week-range">
             <p>{weekObj.weekRange}</p>
           </div>
           <div className="day-container">
             {weekObj?.day?.map((day, dayIndex) => (
               <div
                 className={`day ${dayIndex === 5 || dayIndex === 6 ? "weekend" : ""}`}
-                key={`day-${day}`}
+                key={`day-${weekIndex}-${dayIndex}`}
+                style={{ width: dayWidth }}
               >
                 <p className="day-text">{day}</p>
               </div>
@@ -101,5 +58,9 @@ const Timeline = () => {
     </div>
   );
 };
-
+Timeline.propTypes = {
+  startDay: PropTypes.string.isRequired,
+  endDay: PropTypes.string.isRequired,
+  dayWidth: PropTypes.number,
+};
 export default Timeline;

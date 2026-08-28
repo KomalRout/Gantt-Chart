@@ -1,82 +1,22 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import NewTaskModal from "../Tasks/NewTaskModal";
 import {
   deleteTaskFromFireStore,
-  getTasksFromFireStore,
   updateTaskInFireStore,
 } from "../../services/taskService";
 import { useHandleTasks } from "../../hooks/useHandleTasks";
-import { collection, onSnapshot } from "firebase/firestore";
-import { db } from "../../services/firebase";
+import PropTypes from "prop-types";
 
-const initialTaskData = [
-  {
-    taskName: "Ux Design Task",
-    startDate: "2025-12-1",
-    endDate: "2025-12-18",
-    isOpen: true,
-    subTask: [
-      {
-        subTaskName: "Task1",
-        startDate: "2025-12-01",
-        endDate: "2025-12-07",
-      },
-      {
-        subTaskName: "Task1",
-        startDate: "2025-12-10",
-        endDate: "2025-12-14",
-      },
-      {
-        subTaskName: "Task1",
-        startDate: "2025-12-17",
-        endDate: "2025-12-18",
-      },
-    ],
-  },
-];
-
-const TaskList = () => {
-  const [taskData, setTaskData] = useState(initialTaskData);
+const TaskList = ({ tasks, setTasks }) => {
   const [openNewTaskForm, setOpenNewTaskForm] = useState(false);
   const [taskId, setTaskId] = useState(null);
   const [openEditTaskForm, setOpenEditTaskForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
 
   const { handleSaveSubtask } = useHandleTasks();
-  console.log("taskData", taskId);
-  useEffect(() => {
-    const loadTasks = async () => {
-      try {
-        const tasks = await getTasksFromFireStore();
-        setTaskData(tasks.length ? tasks : initialTaskData);
-      } catch (error) {
-        console.error("Failed to load tasks:", error);
-      }
-    };
-
-    return () => loadTasks();
-  }, []);
-
-  useEffect(() => {
-    const unsubscribe = onSnapshot(
-      collection(db, "tasks"),
-      (snapshot) => {
-        const data = snapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
-        setTaskData(data);
-      },
-      (error) => {
-        console.error("Error fetching tasks:", error);
-      },
-    );
-
-    return () => unsubscribe(); // cleanup on unmount
-  }, []);
 
   const handleToggle = (index) => {
-    setTaskData((prev) =>
+    setTasks((prev) =>
       prev?.map((item, i) =>
         i === index ? { ...item, isOpen: !item.isOpen } : item,
       ),
@@ -122,7 +62,7 @@ const TaskList = () => {
       <div className="task-bar-desc">
         <p>Tasks</p>
       </div>
-      {taskData?.map((task, index) => {
+      {tasks?.map((task, index) => {
         let subTask = task?.subTask;
         return (
           <div key={`task-${index + 1}`}>
@@ -198,5 +138,34 @@ const TaskList = () => {
     </div>
   );
 };
-
+TaskList.propTypes = {
+  tasks: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.string.isRequired,
+      taskName: PropTypes.string.isRequired,
+      startDate: PropTypes.string,
+      endDate: PropTypes.string,
+      description: PropTypes.string,
+      assignees: PropTypes.string,
+      progress: PropTypes.number,
+      priority: PropTypes.string,
+      color: PropTypes.string,
+      isOpen: PropTypes.bool,
+      subTask: PropTypes.arrayOf(
+        PropTypes.shape({
+          id: PropTypes.string.isRequired,
+          taskName: PropTypes.string.isRequired,
+          startDate: PropTypes.string,
+          endDate: PropTypes.string,
+          description: PropTypes.string,
+          assignees: PropTypes.string,
+          progress: PropTypes.number,
+          priority: PropTypes.string,
+          color: PropTypes.string,
+        }),
+      ),
+    }),
+  ).isRequired,
+  setTasks: PropTypes.func.isRequired,
+};
 export default TaskList;
