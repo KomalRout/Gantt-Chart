@@ -10,7 +10,6 @@ A modern, interactive Gantt chart application built with React and Vite for proj
 - **Real-time Data Sync** - Live updates with Firebase Firestore
 - **Responsive Design** - Built with Tailwind CSS and Material-UI for modern UI
 - **Rich Text Editing** - Format task descriptions with TipTap rich text editor
-- **Zoom Controls** - Adjust timeline zoom levels for better visualization
 - **Progress Tracking** - Visual progress bars for task completion status
 - **Protected Routes** - Authentication-based access control
 - **State Management** - Redux Toolkit for predictable state management
