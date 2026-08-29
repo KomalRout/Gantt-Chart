@@ -18,7 +18,6 @@ const useProtectedRoute = () => {
             photoUrl: user.photoURL,
           }),
         );
-        console.log("useeffect");
       } else {
         console.log("Not Logged In", user);
         navigate("/");
@@ -27,5 +26,4 @@ const useProtectedRoute = () => {
     return () => unsubscribe();
   }, [dispatch, navigate]);
 };
-console.log("render");
 export default useProtectedRoute;
