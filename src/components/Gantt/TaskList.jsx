@@ -6,12 +6,21 @@ import {
 } from "../../services/taskService";
 import { useHandleTasks } from "../../hooks/useHandleTasks";
 import PropTypes from "prop-types";
+import { useSelector } from "react-redux";
+import {
+  cascadeToLaterTasks,
+  getDeltaDays,
+  shiftSubtasks,
+} from "../../utils/helpers/scheduleAdjustment";
 
 const TaskList = ({ tasks, setTasks }) => {
   const [openNewTaskForm, setOpenNewTaskForm] = useState(false);
   const [taskId, setTaskId] = useState(null);
   const [openEditTaskForm, setOpenEditTaskForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  const autoScheduleEnabled = useSelector(
+    (state) => state.tasks.autoScheduleEnabled,
+  );
 
   const { handleSaveSubtask } = useHandleTasks();
 
@@ -36,7 +45,42 @@ const TaskList = ({ tasks, setTasks }) => {
   const handleEditTask = async (updatedTask) => {
     try {
       const { id, ...fieldsToUpdate } = updatedTask;
-      await updateTaskInFireStore(id, fieldsToUpdate);
+      const originalTask = tasks.find((t) => t.id === id);
+      const taskIndex = tasks.findIndex((t) => t.id === id);
+      if (
+        autoScheduleEnabled &&
+        originalTask?.endDate !== updatedTask.endDate
+      ) {
+        const deltaDays = getDeltaDays(
+          originalTask.endDate,
+          updatedTask.endDate,
+        );
+
+        // 1. Shift this task's own subtasks so they stay aligned with the new dates
+        fieldsToUpdate.subTask = shiftSubtasks(originalTask.subTask, deltaDays);
+
+        // Write the edited task first
+        await updateTaskInFireStore(id, fieldsToUpdate);
+
+        // 2. Cascade the shift to every task that comes after it in the list
+        const shiftedLaterTasks = cascadeToLaterTasks(
+          tasks,
+          taskIndex,
+          deltaDays,
+        );
+        const updatePromises = shiftedLaterTasks
+          .filter((t, i) => i > taskIndex)
+          .map((t) =>
+            updateTaskInFireStore(t.id, {
+              startDate: t.startDate,
+              endDate: t.endDate,
+              subTask: t.subTask,
+            }),
+          );
+        await Promise.all(updatePromises);
+      } else {
+        await updateTaskInFireStore(id, fieldsToUpdate);
+      }
       setOpenEditTaskForm(false);
       setEditingTask(null);
     } catch (error) {
@@ -55,7 +99,7 @@ const TaskList = ({ tasks, setTasks }) => {
       console.error("Failed to delete task:", error);
     }
   };
-
+  console.log(editingTask, "editingTask");
   return (
     <div className="task-bar-container">
       <div className="task-bar-title">Task Name</div>
@@ -121,6 +165,10 @@ const TaskList = ({ tasks, setTasks }) => {
           open={openNewTaskForm}
           cancel={() => setOpenNewTaskForm(false)}
           onSave={(newTask) => handleSaveTask(newTask)}
+          parentTaskRange={{
+            startDate: tasks.find((t) => t.id === taskId)?.startDate,
+            endDate: tasks.find((t) => t.id === taskId)?.endDate,
+          }}
         />
       )}
       {openEditTaskForm && (
@@ -131,6 +179,10 @@ const TaskList = ({ tasks, setTasks }) => {
           cancel={() => {
             setOpenEditTaskForm(false);
             setEditingTask(null);
+          }}
+          parentTaskRange={{
+            startDate: editingTask?.startDate,
+            endDate: editingTask?.endDate,
           }}
           onSave={(updatedTask) => handleEditTask(updatedTask)}
         />

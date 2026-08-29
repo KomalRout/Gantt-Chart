@@ -29,8 +29,19 @@ export default function NewTaskModal({
   onSave,
   title = "New Task",
   initialData = null,
+  parentTaskRange = null,
 }) {
   const isEditMode = Boolean(initialData);
+  const isSubtaskForm = title === "New Subtask" || title === "Edit Subtask";
+
+  const minSelectableDate =
+    isSubtaskForm && parentTaskRange?.startDate
+      ? dayjs(parentTaskRange.startDate)
+      : undefined;
+  const maxSelectableDate =
+    isSubtaskForm && parentTaskRange?.endDate
+      ? dayjs(parentTaskRange.endDate)
+      : undefined;
 
   const [formState, setFormState] = useState(() => {
     if (initialData) {
@@ -96,7 +107,7 @@ export default function NewTaskModal({
     }
     cancel();
   };
-
+  console.log(parentTaskRange, "parentTaskRange");
   return (
     <Dialog
       open={open}
@@ -174,6 +185,8 @@ export default function NewTaskModal({
               <DatePicker
                 label="Start Date"
                 value={formState.startDate ? dayjs(formState.startDate) : null}
+                minDate={minSelectableDate}
+                maxDate={maxSelectableDate}
                 onChange={(date) =>
                   setFormState({
                     ...formState,
@@ -184,6 +197,12 @@ export default function NewTaskModal({
               <DatePicker
                 label="End Date"
                 value={formState.endDate ? dayjs(formState.endDate) : null}
+                minDate={
+                  formState.startDate
+                    ? dayjs(formState.startDate)
+                    : minSelectableDate
+                }
+                maxDate={maxSelectableDate}
                 onChange={(date) =>
                   setFormState({
                     ...formState,
@@ -333,4 +352,8 @@ NewTaskModal.propTypes = {
   onSave: PropTypes.func,
   title: PropTypes.string,
   initialData: PropTypes.object,
+  parentTaskRange: PropTypes.shape({
+    startDate: PropTypes.string,
+    endDate: PropTypes.string,
+  }),
 };

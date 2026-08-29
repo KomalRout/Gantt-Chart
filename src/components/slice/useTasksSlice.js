@@ -1,22 +1,17 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-export const tasksSlice = createSlice({
+export const tasks = createSlice({
   name: "tasks",
   initialState: {
-    taskData: [],
+    autoScheduleEnabled: false,
   },
   reducers: {
-    setTaskData: (state, action) => {
-      state.taskData = action.payload;
-    },
-    updateTaskData: (state, action) => {
-      const { index, updatedTask } = action.payload;
-      state.taskData[index] = updatedTask;
+    setAutoScheduleEnabled: (state, action) => {
+      state.autoScheduleEnabled = action.payload;
     },
   },
 });
 
-// Action creators are generated for each case reducer function
-export const { setTaskData, updateTaskData } = tasksSlice.actions;
+export const { setAutoScheduleEnabled } = tasks.actions;
 
-export default tasksSlice.reducer;
+export default tasks.reducer;
