@@ -4,7 +4,6 @@ import { db } from "../../services/firebase";
 import TaskList from "./TaskList";
 import Timeline from "./Timeline";
 import ProgressBar from "./ProgressBar";
-import "./gantt.css";
 
 const initialTaskData = [
   {
@@ -72,9 +71,9 @@ const GanttChart = () => {
   }, [tasks]);
 
   return (
-    <div className="gantt-container">
+    <div className="relative m-5 flex overflow-x-hidden border border-slate-300">
       <TaskList tasks={tasks} setTasks={setTasks} />
-      <div className="timeline-scroll-area">
+      <div className="relative w-[70%] overflow-x-auto">
         <Timeline startDay={startDay} endDay={endDay} dayWidth={DAY_WIDTH} />
         <ProgressBar tasks={tasks} startDay={startDay} dayWidth={DAY_WIDTH} />
       </div>

@@ -36,20 +36,24 @@ const Timeline = ({ startDay, endDay, dayWidth = 34 }) => {
   const weekRanges = getFormattedWeekRanges(startDay, endDay);
 
   return (
-    <div className="timeline-container">
+    <div className="flex min-h-screen flex-row">
       {weekRanges?.map((weekObj, weekIndex) => (
-        <div key={`week-container-${weekIndex}`} className="week-container">
-          <div className="week-range">
+        <div key={`week-container-${weekIndex}`} className="flex flex-col">
+          <div className="flex h-[34px] w-full items-center justify-center border-b border-r border-black/20 bg-indigo-50 text-xs font-medium text-slate-700">
             <p>{weekObj.weekRange}</p>
           </div>
-          <div className="day-container">
+          <div className="flex h-full flex-row items-center">
             {weekObj?.day?.map((day, dayIndex) => (
               <div
-                className={`day ${dayIndex === 5 || dayIndex === 6 ? "weekend" : ""}`}
+                className={`flex flex-col border-r border-black/10 ${
+                  dayIndex === 5 || dayIndex === 6 ? "bg-indigo-50" : "bg-white"
+                }`}
                 key={`day-${weekIndex}-${dayIndex}`}
-                style={{ width: dayWidth }}
+                style={{ width: dayWidth, height: "100%" }}
               >
-                <p className="day-text">{day}</p>
+                <p className="flex h-[34px] w-full items-center justify-center border-b border-black/10 text-center text-xs text-slate-600">
+                  {day}
+                </p>
               </div>
             ))}
           </div>

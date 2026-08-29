@@ -1,4 +1,3 @@
-import "./login.css";
 import { useLogin } from "./useLogin";
 
 const Login = () => {
@@ -6,10 +5,9 @@ const Login = () => {
 
   return (
     <div className="flex h-screen">
-      {/* Sidebar */}
-      <div className="w-1/3 p-8 flex flex-col justify-center">
-        <div className="text-2xl text-indigo-600 flex items-center font-bold">
-          <img src="task.svg" />
+      <div className="flex w-1/3 flex-col justify-center p-8">
+        <div className="flex items-center text-2xl font-bold text-indigo-600">
+          <img src="task.svg" alt="Task Logo" />
           <span>To-Do-List</span>
         </div>
         <p className="mt-4 text-gray-600">
@@ -17,28 +15,25 @@ const Login = () => {
           all-in-one task management app.
         </p>
         <button
-          className="mt-6 flex items-center justify-center bg-black text-white py-3 px-6 rounded-md hover:bg-gray-800 transition"
+          className="mt-6 flex items-center justify-center rounded-md bg-black px-6 py-3 text-white transition hover:bg-gray-800"
           onClick={loginWithGoogle}
         >
           <img
             src="/public/assets/google.svg"
             alt="Google"
-            className="h-5 mr-3"
+            className="mr-3 h-5"
           />
           Continue with Google
         </button>
       </div>
 
-      {/* Task Manager Section */}
-      <div className="relative w-2/3 flex justify-center items-center p-8 overflow-hidden">
-        {/* Decorative Ellipses */}
-        <div className="absolute w-[1000px] h-[1000px] top-[57px] left-[300px] opacity-60 border border-indigo-700 rounded-full z-10"></div>
-        <div className="absolute w-[800px] h-[800px] top-[131px] left-[430px] opacity-50 border border-indigo-600 rounded-full z-10"></div>
-        {/* Task Manager Image */}
+      <div className="relative flex w-2/3 items-center justify-center overflow-hidden p-8">
+        <div className="absolute left-[300px] top-[57px] z-10 h-[1000px] w-[1000px] rounded-full border border-indigo-700 opacity-60"></div>
+        <div className="absolute left-[430px] top-[131px] z-10 h-[800px] w-[800px] rounded-full border border-indigo-600 opacity-50"></div>
         <img
           src="todoimage.svg"
           alt="Task Manager"
-          className="max-w-[90%] max-h-[90%] absolute top-[111px] right-0 z-20"
+          className="absolute right-0 top-[111px] z-20 max-h-[90%] max-w-[90%]"
         />
       </div>
     </div>

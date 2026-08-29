@@ -10,7 +10,7 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import PropTypes from "prop-types";
-import "./richTextFormatter.css";
+
 const RichTextFormatter = ({ value, onChange }) => {
   const editor = useEditor({
     extensions: [

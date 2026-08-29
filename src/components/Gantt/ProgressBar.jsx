@@ -1,8 +1,8 @@
 import PropTypes from "prop-types";
 
-const LEFT_HEADER_HEIGHT = 84; // .task-bar-title (34) + .task-bar-desc (50)
-const TASK_ROW_HEIGHT = 40; // .task-title
-const SUBTASK_ROW_HEIGHT = 34; // .task-subTask
+const LEFT_HEADER_HEIGHT = 84;
+const TASK_ROW_HEIGHT = 40;
+const SUBTASK_ROW_HEIGHT = 34;
 
 const dayDiff = (a, b) =>
   Math.round((new Date(b) - new Date(a)) / (1000 * 60 * 60 * 24));
@@ -23,7 +23,7 @@ const ProgressBar = ({ tasks, startDay, dayWidth = 34 }) => {
     bars.push(
       <div
         key={task.id || task.taskName}
-        className="gantt-bar-row"
+        className="absolute pointer-events-auto"
         style={{
           top: cumulativeTop,
           left: offsetDays * dayWidth,
@@ -32,17 +32,19 @@ const ProgressBar = ({ tasks, startDay, dayWidth = 34 }) => {
         }}
       >
         <div
-          className="gantt-bar"
+          className="relative flex h-6 items-center rounded-full shadow-sm"
           style={{ backgroundColor: `${task.color || "#6366F1"}33` }}
         >
           <div
-            className="gantt-bar-fill"
+            className="absolute inset-y-0 left-0 rounded-full"
             style={{
               width: `${task.progress || 0}%`,
               backgroundColor: task.color || "#6366F1",
             }}
           />
-          <span className="gantt-bar-label">{task.taskName}</span>
+          <span className="relative z-10 whitespace-nowrap pl-2.5 text-[11px] font-medium text-white">
+            {task.taskName}
+          </span>
         </div>
       </div>,
     );
@@ -62,7 +64,7 @@ const ProgressBar = ({ tasks, startDay, dayWidth = 34 }) => {
         bars.push(
           <div
             key={`${task.id || task.taskName}-sub-${i}`}
-            className="gantt-bar-row"
+            className="absolute pointer-events-auto"
             style={{
               top: cumulativeTop,
               left: subOffset * dayWidth,
@@ -71,17 +73,17 @@ const ProgressBar = ({ tasks, startDay, dayWidth = 34 }) => {
             }}
           >
             <div
-              className="gantt-bar"
+              className="relative flex items-center rounded-full"
               style={{
-                backgroundColor: `${sub.color || "#6366F1"}33`, // 👈 sub.color, not task.color
+                backgroundColor: `${sub.color || "#6366F1"}33`,
                 height: 18,
               }}
             >
               <div
-                className="gantt-bar-fill"
+                className="absolute inset-y-0 left-0 rounded-full"
                 style={{
                   width: `${sub.progress || 0}%`,
-                  backgroundColor: sub.color || "#6366F1", // 👈 sub.color, not task.color
+                  backgroundColor: sub.color || "#6366F1",
                 }}
               />
             </div>
@@ -93,7 +95,11 @@ const ProgressBar = ({ tasks, startDay, dayWidth = 34 }) => {
     }
   });
 
-  return <div className="gantt-bars-overlay">{bars}</div>;
+  return (
+    <div className="absolute inset-y-0 left-0 h-full pointer-events-none">
+      {bars}
+    </div>
+  );
 };
 
 ProgressBar.propTypes = {

@@ -1,12 +1,18 @@
 import { useSelector } from "react-redux";
-import "./userProfile.css";
+
 const UserProfile = () => {
   const userDetails = useSelector((store) => store.userInfo.userDetails);
-  console.log(userDetails);
+
   return (
-    <div className="user-profile task-right-content">
-      <img src={userDetails.photoUrl} className="user-img" />
-      <p>{userDetails.displayName}</p>
+    <div className="relative right-0 flex h-[53px] w-[186px] items-center gap-2.5">
+      <img
+        src={userDetails.photoUrl}
+        className="h-[53px] w-[53px] rounded-full object-cover"
+        alt={userDetails.displayName}
+      />
+      <p className="text-sm font-medium text-slate-700">
+        {userDetails.displayName}
+      </p>
     </div>
   );
 };

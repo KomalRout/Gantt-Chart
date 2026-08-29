@@ -1,5 +1,4 @@
 import { useState } from "react";
-import "./taskHeader.css";
 import UserProfile from "../UserProfile/UserProfile";
 import NewTaskModal from "../Tasks/NewTaskModal";
 import { useHandleTasks } from "../../hooks/useHandleTasks";
@@ -22,25 +21,33 @@ const TaskHeader = () => {
       console.error("Failed to save task:", error);
     }
   };
-  console.log("Auto Schedule Enabled:", autoScheduleEnabled);
+
   return (
-    <div className="task-header-container">
-      <div className="task-left-content">
+    <div className="relative flex items-center">
+      <div className="relative left-0 flex h-[105px] w-full items-center gap-5 p-5">
         <button
-          className="new-task-btn"
+          className="h-10 w-[128px] rounded-xl border border-indigo-600 bg-indigo-600 text-indigo-50 transition hover:bg-indigo-500"
           onClick={() => setOpenNewTaskForm(true)}
         >
           + New Task
         </button>
-        <div className="auto-sche-btn">
-          <p>Auto Schedule Adjustment</p>
+        <div className="flex h-10 w-[279px] items-center gap-2.5 rounded-xl border border-black/20 px-3">
+          <p className="text-sm text-slate-700">Auto Schedule Adjustment</p>
           <button
-            className={`toggle-btn ${autoScheduleEnabled ? "toggled" : ""}`}
+            type="button"
+            className={`relative h-5 w-12 cursor-pointer rounded-full border border-black/10 shadow-sm transition-colors duration-200 ${
+              autoScheduleEnabled ? "bg-indigo-200" : "bg-indigo-50"
+            }`}
             onClick={() =>
               dispatch(setAutoScheduleEnabled(!autoScheduleEnabled))
             }
+            aria-label="Toggle auto schedule"
           >
-            <div className="thumb"></div>
+            <div
+              className={`absolute top-[9%] h-[15px] w-[15px] rounded-full bg-indigo-600 transition-all duration-150 ${
+                autoScheduleEnabled ? "left-[30px]" : "left-[3px]"
+              }`}
+            />
           </button>
         </div>
       </div>

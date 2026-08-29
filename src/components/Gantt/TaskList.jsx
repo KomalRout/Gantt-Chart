@@ -56,13 +56,10 @@ const TaskList = ({ tasks, setTasks }) => {
           updatedTask.endDate,
         );
 
-        // 1. Shift this task's own subtasks so they stay aligned with the new dates
         fieldsToUpdate.subTask = shiftSubtasks(originalTask.subTask, deltaDays);
 
-        // Write the edited task first
         await updateTaskInFireStore(id, fieldsToUpdate);
 
-        // 2. Cascade the shift to every task that comes after it in the list
         const shiftedLaterTasks = cascadeToLaterTasks(
           tasks,
           taskIndex,
@@ -99,61 +96,90 @@ const TaskList = ({ tasks, setTasks }) => {
       console.error("Failed to delete task:", error);
     }
   };
-  console.log(editingTask, "editingTask");
+
   return (
-    <div className="task-bar-container">
-      <div className="task-bar-title">Task Name</div>
-      <div className="task-bar-desc">
+    <div className="h-screen w-[30%] border-r border-black/10 bg-white">
+      <div className="h-[34px] w-full border-b border-black/10 bg-indigo-50 px-3 text-left text-sm font-medium text-slate-700">
+        Task Name
+      </div>
+      <div className="flex h-[50px] w-full items-center border-b border-black/10 px-3 text-sm text-slate-700">
         <p>Tasks</p>
       </div>
       {tasks?.map((task, index) => {
-        let subTask = task?.subTask;
+        const subTask = task?.subTask;
         return (
           <div key={`task-${index + 1}`}>
-            <button className="task-title" onClick={() => handleToggle(index)}>
+            <button
+              className="flex h-10 w-full items-center justify-between border-b border-black/10 bg-indigo-50 px-4 text-left"
+              onClick={() => handleToggle(index)}
+            >
               <img
                 src="/public/assets/chevron-down.svg"
                 alt="dropdown"
+                className="h-4 w-4"
                 style={{
                   transform: task?.isOpen ? "rotate(0deg)" : "rotate(180deg)",
                   transition: "transform 0.3s ease",
                   cursor: "pointer",
                 }}
               />
-              <p>{task.taskName}</p>
-              <div className="action-btns">
+              <p className="flex-1 px-2 text-sm font-medium text-slate-700">
+                {task.taskName}
+              </p>
+              <div className="flex items-center gap-[15px]">
                 <button
+                  type="button"
                   onClick={(event) => {
                     event?.stopPropagation();
                     setTaskId(task?.id);
                     setOpenNewTaskForm(true);
                   }}
+                  aria-label="Add subtask"
                 >
-                  <img src="/public/assets/plus.svg" alt="Add a task" />
+                  <img
+                    src="/public/assets/plus.svg"
+                    alt="Add a task"
+                    className="h-4 w-4"
+                  />
                 </button>
                 <button
+                  type="button"
                   onClick={(event) => {
                     event?.stopPropagation();
                     setEditingTask(task);
                     setOpenEditTaskForm(true);
                   }}
+                  aria-label="Edit task"
                 >
-                  <img src="/public/assets/edit.svg" />
+                  <img
+                    src="/public/assets/edit.svg"
+                    alt="Edit task"
+                    className="h-4 w-4"
+                  />
                 </button>
                 <button
+                  type="button"
                   onClick={(event) => {
                     event?.stopPropagation();
                     handleDeleteTask(task?.id);
                   }}
+                  aria-label="Delete task"
                 >
-                  <img src="/public/assets/trash.svg" />
+                  <img
+                    src="/public/assets/trash.svg"
+                    alt="Delete task"
+                    className="h-4 w-4"
+                  />
                 </button>
               </div>
             </button>
             {task?.isOpen &&
-              subTask?.map((item, index) => (
-                <div className="task-subTask" key={`subTask-${index}`}>
-                  <p>{item?.taskName}</p>
+              subTask?.map((item, subIndex) => (
+                <div
+                  className="flex h-[34px] w-full items-center justify-center border-b border-black/10"
+                  key={`subTask-${subIndex}`}
+                >
+                  <p className="text-sm text-slate-700">{item?.taskName}</p>
                 </div>
               ))}
           </div>
