@@ -4,6 +4,7 @@ import { db } from "../../services/firebase";
 import TaskList from "./TaskList";
 import Timeline from "./Timeline";
 import ProgressBar from "./ProgressBar";
+import { useToast } from "../ToastContainer/ToastContext";
 
 const initialTaskData = [
   {
@@ -23,7 +24,7 @@ const DAY_WIDTH = 34;
 
 const GanttChart = () => {
   const [tasks, setTasks] = useState(initialTaskData);
-
+  const { showToast } = useToast();
   useEffect(() => {
     const unsubscribe = onSnapshot(
       collection(db, "tasks"),
@@ -33,8 +34,12 @@ const GanttChart = () => {
           ...doc.data(),
         }));
         setTasks(data.length ? data : initialTaskData);
+        showToast("Tasks fetched successfully!", "success");
       },
-      (error) => console.error("Error fetching tasks:", error),
+      (error) => {
+        console.error("Error fetching tasks:", error);
+        showToast("Error fetching tasks.", "error");
+      },
     );
     return () => unsubscribe();
   }, []);

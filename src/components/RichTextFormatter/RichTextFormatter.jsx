@@ -21,7 +21,6 @@ const RichTextFormatter = ({ value, onChange }) => {
     ],
     content: value,
     onUpdate: ({ editor }) => {
-      console.log("Get Text:", editor.getText(), editor.getJSON());
       onChange(editor.getText());
     },
   });

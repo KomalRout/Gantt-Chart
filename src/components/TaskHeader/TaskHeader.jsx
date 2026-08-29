@@ -4,6 +4,7 @@ import NewTaskModal from "../Tasks/NewTaskModal";
 import { useHandleTasks } from "../../hooks/useHandleTasks";
 import { useDispatch, useSelector } from "react-redux";
 import { setAutoScheduleEnabled } from "../slice/useTasksSlice";
+import { useToast } from "../ToastContainer/ToastContext";
 
 const TaskHeader = () => {
   const autoScheduleEnabled = useSelector(
@@ -12,13 +13,16 @@ const TaskHeader = () => {
   const [openNewTaskForm, setOpenNewTaskForm] = useState(false);
   const { handleSaveTask } = useHandleTasks();
   const dispatch = useDispatch();
+  const { showToast } = useToast();
 
   const saveTask = async (newTask) => {
     try {
       await handleSaveTask(newTask);
       setOpenNewTaskForm(false);
+      showToast("Task saved successfully!", "success");
     } catch (error) {
       console.error("Failed to save task:", error);
+      showToast("Failed to save task.", "error");
     }
   };
 

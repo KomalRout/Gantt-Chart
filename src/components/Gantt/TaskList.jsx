@@ -12,6 +12,7 @@ import {
   getDeltaDays,
   shiftSubtasks,
 } from "../../utils/helpers/scheduleAdjustment";
+import { useToast } from "../ToastContainer/ToastContext";
 
 const TaskList = ({ tasks, setTasks }) => {
   const [openNewTaskForm, setOpenNewTaskForm] = useState(false);
@@ -23,6 +24,7 @@ const TaskList = ({ tasks, setTasks }) => {
   );
 
   const { handleSaveSubtask } = useHandleTasks();
+  const { showToast } = useToast();
 
   const handleToggle = (index) => {
     setTasks((prev) =>
@@ -34,11 +36,12 @@ const TaskList = ({ tasks, setTasks }) => {
 
   const handleSaveTask = async (newSubtask) => {
     try {
-      const savedTask = await handleSaveSubtask(taskId, newSubtask);
-      console.log("Subtask saved:", savedTask);
+      await handleSaveSubtask(taskId, newSubtask);
+      showToast("Subtask saved successfully!", "success");
       setOpenNewTaskForm(false);
     } catch (error) {
       console.error("Failed to save task:", error);
+      showToast("Failed to save task.", "error");
     }
   };
 
@@ -78,10 +81,12 @@ const TaskList = ({ tasks, setTasks }) => {
       } else {
         await updateTaskInFireStore(id, fieldsToUpdate);
       }
+      showToast("Task updated successfully!", "success");
       setOpenEditTaskForm(false);
       setEditingTask(null);
     } catch (error) {
       console.error("Failed to update task:", error);
+      showToast("Failed to update task.", "error");
     }
   };
 
@@ -92,8 +97,10 @@ const TaskList = ({ tasks, setTasks }) => {
     if (!confirmed) return;
     try {
       await deleteTaskFromFireStore(taskId);
+      showToast("Task deleted successfully!", "success");
     } catch (error) {
       console.error("Failed to delete task:", error);
+      showToast("Failed to delete task.", "error");
     }
   };
 

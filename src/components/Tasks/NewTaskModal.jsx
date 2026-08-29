@@ -107,7 +107,7 @@ export default function NewTaskModal({
     }
     cancel();
   };
-  console.log(parentTaskRange, "parentTaskRange");
+
   return (
     <Dialog
       open={open}
