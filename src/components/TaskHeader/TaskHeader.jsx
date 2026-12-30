@@ -5,8 +5,9 @@ import { useHandleTasks } from "../../hooks/useHandleTasks";
 import { useDispatch, useSelector } from "react-redux";
 import { setAutoScheduleEnabled } from "../slice/useTasksSlice";
 import { useToast } from "../ToastContainer/ToastContext";
+import PropTypes from "prop-types";
 
-const TaskHeader = () => {
+const TaskHeader = ({ setTasks }) => {
   const autoScheduleEnabled = useSelector(
     (state) => state.tasks.autoScheduleEnabled,
   );
@@ -17,7 +18,13 @@ const TaskHeader = () => {
 
   const saveTask = async (newTask) => {
     try {
-      await handleSaveTask(newTask);
+      const savedTask = await handleSaveTask(newTask);
+      if (savedTask?.id) {
+        setTasks((previousTasks) => [
+          ...previousTasks,
+          { ...savedTask, isOpen: false },
+        ]);
+      }
       setOpenNewTaskForm(false);
       showToast("Task saved successfully!", "success");
     } catch (error) {
@@ -66,6 +73,10 @@ const TaskHeader = () => {
       )}
     </div>
   );
+};
+
+TaskHeader.propTypes = {
+  setTasks: PropTypes.func.isRequired,
 };
 
 export default TaskHeader;

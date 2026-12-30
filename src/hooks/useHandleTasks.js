@@ -4,22 +4,24 @@ import {
 } from "../services/taskService";
 
 export const useHandleTasks = () => {
-  const handleSaveTask = (newTask) => {
+  const handleSaveTask = async (newTask) => {
     try {
-      const savedTask = addTaskToFireStore(newTask);
+      const savedTask = await addTaskToFireStore(newTask);
       return savedTask;
     } catch (error) {
       console.error("Failed to save task:", error);
+      throw error;
     }
   };
 
-  const handleSaveSubtask = (taskId, newSubtask) => {
+  const handleSaveSubtask = async (taskId, newSubtask) => {
     try {
-      const savedSubtask = addSubtaskToFireStore(taskId, newSubtask);
+      const savedSubtask = await addSubtaskToFireStore(taskId, newSubtask);
       console.log("Subtask saved:", savedSubtask);
       return savedSubtask;
     } catch (error) {
       console.error("Failed to save subtask:", error);
+      throw error;
     }
   };
   return { handleSaveTask, handleSaveSubtask };

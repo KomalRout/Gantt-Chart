@@ -22,7 +22,6 @@ const useProtectedRoute = () => {
         );
         showToast("Welcome to the dashboard!", "success");
       } else {
-        showToast("Not able to access this page.", "error");
         navigate("/");
       }
     });

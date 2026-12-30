@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 
-const Timeline = ({ startDay, endDay, dayWidth = 34 }) => {
+const Timeline = ({ startDay, endDay, dayWidth = 34, onDropDate }) => {
   function getFormattedWeekRanges(start, end) {
     const results = [];
     let currentStart = new Date(start);
@@ -34,9 +34,33 @@ const Timeline = ({ startDay, endDay, dayWidth = 34 }) => {
   }
 
   const weekRanges = getFormattedWeekRanges(startDay, endDay);
+  const timelineWidth =
+    weekRanges.reduce((total, week) => total + week.day.length, 0) * dayWidth;
 
   return (
-    <div className="flex min-h-screen flex-row">
+    <div
+      className="flex min-h-screen flex-row"
+      style={{ width: timelineWidth, minWidth: timelineWidth }}
+      onDragOver={(event) => {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        const bounds = event.currentTarget.getBoundingClientRect();
+        const dayOffset = Math.floor(
+          (event.clientX - bounds.left) / dayWidth,
+        );
+        const droppedDate = new Date(startDay);
+        droppedDate.setDate(droppedDate.getDate() + dayOffset);
+        const date = [
+          droppedDate.getFullYear(),
+          String(droppedDate.getMonth() + 1).padStart(2, "0"),
+          String(droppedDate.getDate()).padStart(2, "0"),
+        ].join("-");
+        onDropDate?.(date, event);
+      }}
+    >
       {weekRanges?.map((weekObj, weekIndex) => (
         <div key={`week-container-${weekIndex}`} className="flex flex-col">
           <div className="flex h-[34px] w-full items-center justify-center border-b border-r border-black/20 bg-indigo-50 text-xs font-medium text-slate-700">
@@ -63,8 +87,15 @@ const Timeline = ({ startDay, endDay, dayWidth = 34 }) => {
   );
 };
 Timeline.propTypes = {
-  startDay: PropTypes.string.isRequired,
-  endDay: PropTypes.string.isRequired,
+  startDay: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.instanceOf(Date),
+  ]).isRequired,
+  endDay: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.instanceOf(Date),
+  ]).isRequired,
   dayWidth: PropTypes.number,
+  onDropDate: PropTypes.func,
 };
 export default Timeline;

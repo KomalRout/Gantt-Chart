@@ -37,6 +37,13 @@ const TaskList = ({ tasks, setTasks }) => {
   const handleSaveTask = async (newSubtask) => {
     try {
       await handleSaveSubtask(taskId, newSubtask);
+      setTasks((previousTasks) =>
+        previousTasks.map((task) =>
+          task.id === taskId
+            ? { ...task, subTask: [...(task.subTask || []), newSubtask] }
+            : task,
+        ),
+      );
       showToast("Subtask saved successfully!", "success");
       setOpenNewTaskForm(false);
     } catch (error) {
@@ -81,6 +88,11 @@ const TaskList = ({ tasks, setTasks }) => {
       } else {
         await updateTaskInFireStore(id, fieldsToUpdate);
       }
+      setTasks((previousTasks) =>
+        previousTasks.map((task) =>
+          task.id === id ? { ...task, ...fieldsToUpdate } : task,
+        ),
+      );
       showToast("Task updated successfully!", "success");
       setOpenEditTaskForm(false);
       setEditingTask(null);
@@ -95,8 +107,15 @@ const TaskList = ({ tasks, setTasks }) => {
       "Are you sure you want to delete this task?",
     );
     if (!confirmed) return;
+    if (!taskId) {
+      showToast("Cannot delete a task that is not saved.", "error");
+      return;
+    }
     try {
       await deleteTaskFromFireStore(taskId);
+      setTasks((previousTasks) =>
+        previousTasks.filter((task) => task.id !== taskId),
+      );
       showToast("Task deleted successfully!", "success");
     } catch (error) {
       console.error("Failed to delete task:", error);
@@ -121,7 +140,7 @@ const TaskList = ({ tasks, setTasks }) => {
               onClick={() => handleToggle(index)}
             >
               <img
-                src="/public/assets/chevron-down.svg"
+                src="/assets/chevron-down.svg"
                 alt="dropdown"
                 className="h-4 w-4"
                 style={{
@@ -144,7 +163,7 @@ const TaskList = ({ tasks, setTasks }) => {
                   aria-label="Add subtask"
                 >
                   <img
-                    src="/public/assets/plus.svg"
+                    src="/assets/plus.svg"
                     alt="Add a task"
                     className="h-4 w-4"
                   />
@@ -159,7 +178,7 @@ const TaskList = ({ tasks, setTasks }) => {
                   aria-label="Edit task"
                 >
                   <img
-                    src="/public/assets/edit.svg"
+                    src="/assets/edit.svg"
                     alt="Edit task"
                     className="h-4 w-4"
                   />
@@ -173,7 +192,7 @@ const TaskList = ({ tasks, setTasks }) => {
                   aria-label="Delete task"
                 >
                   <img
-                    src="/public/assets/trash.svg"
+                    src="/assets/trash.svg"
                     alt="Delete task"
                     className="h-4 w-4"
                   />
@@ -183,10 +202,24 @@ const TaskList = ({ tasks, setTasks }) => {
             {task?.isOpen &&
               subTask?.map((item, subIndex) => (
                 <div
-                  className="flex h-[34px] w-full items-center justify-center border-b border-black/10"
+                  className="flex h-[34px] w-full cursor-grab items-center justify-center border-b border-black/10 active:cursor-grabbing"
                   key={`subTask-${subIndex}`}
+                  draggable
+                  title="Drag this subtask onto a timeline date to schedule it"
+                  onDragStart={(event) => {
+                    event.dataTransfer.setData(
+                      "application/x-gantt-subtask",
+                      JSON.stringify({
+                        taskId: task.id,
+                        subtaskIndex: subIndex,
+                      }),
+                    );
+                    event.dataTransfer.effectAllowed = "move";
+                  }}
                 >
-                  <p className="text-sm text-slate-700">{item?.taskName}</p>
+                  <p className="text-sm text-slate-700">
+                    {item?.taskName || item?.subTaskName || "Untitled subtask"}
+                  </p>
                 </div>
               ))}
           </div>

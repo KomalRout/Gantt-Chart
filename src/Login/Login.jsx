@@ -7,7 +7,7 @@ const Login = () => {
     <div className="flex h-screen">
       <div className="flex w-1/3 flex-col justify-center p-8">
         <div className="flex items-center text-2xl font-bold text-indigo-600">
-          <img src="task.svg" alt="Task Logo" />
+          <img src="/assets/task.svg" alt="Task Logo" className="h-8 w-8" />
           <span>To-Do-List</span>
         </div>
         <p className="mt-4 text-gray-600">
@@ -19,7 +19,7 @@ const Login = () => {
           onClick={loginWithGoogle}
         >
           <img
-            src="/public/assets/google.svg"
+            src="/assets/google.svg"
             alt="Google"
             className="mr-3 h-5"
           />
@@ -31,7 +31,7 @@ const Login = () => {
         <div className="absolute left-[300px] top-[57px] z-10 h-[1000px] w-[1000px] rounded-full border border-indigo-700 opacity-60"></div>
         <div className="absolute left-[430px] top-[131px] z-10 h-[800px] w-[800px] rounded-full border border-indigo-600 opacity-50"></div>
         <img
-          src="todoimage.svg"
+          src="/assets/todoimage.svg"
           alt="Task Manager"
           className="absolute right-0 top-[111px] z-20 max-h-[90%] max-w-[90%]"
         />

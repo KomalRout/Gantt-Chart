@@ -21,11 +21,11 @@ export const getTasksFromFireStore = async () => {
 
 export const addSubtaskToFireStore = async (taskId, subtask) => {
   const taskRef = doc(db, "tasks", taskId);
-  const subtaskRef = await updateDoc(taskRef, {
+  await updateDoc(taskRef, {
     subTask: arrayUnion(subtask),
   });
 
-  return { id: subtaskRef.id, ...subtask };
+  return subtask;
 };
 
 export const updateTaskInFireStore = async (taskId, updatedTask) => {
@@ -36,6 +36,9 @@ export const updateTaskInFireStore = async (taskId, updatedTask) => {
 
 export const deleteTaskFromFireStore = async (taskId) => {
   try {
+    if (!taskId) {
+      throw new Error("A valid task ID is required for deletion.");
+    }
     const taskRef = doc(db, "tasks", taskId);
     await deleteDoc(taskRef);
   } catch (error) {

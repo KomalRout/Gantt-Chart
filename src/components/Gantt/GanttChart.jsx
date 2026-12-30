@@ -1,48 +1,26 @@
-import { useEffect, useState, useMemo } from "react";
-import { collection, onSnapshot } from "firebase/firestore";
-import { db } from "../../services/firebase";
+import { useMemo } from "react";
+import PropTypes from "prop-types";
 import TaskList from "./TaskList";
 import Timeline from "./Timeline";
 import ProgressBar from "./ProgressBar";
 import { useToast } from "../ToastContainer/ToastContext";
-
-const initialTaskData = [
-  {
-    taskName: "Ux Design Task",
-    startDate: "2025-12-1",
-    endDate: "2025-12-18",
-    isOpen: true,
-    subTask: [
-      { subTaskName: "Task1", startDate: "2025-12-01", endDate: "2025-12-07" },
-      { subTaskName: "Task1", startDate: "2025-12-10", endDate: "2025-12-14" },
-      { subTaskName: "Task1", startDate: "2025-12-17", endDate: "2025-12-18" },
-    ],
-  },
-];
+import { updateTaskInFireStore } from "../../services/taskService";
 
 const DAY_WIDTH = 34;
+const SUBTASK_DRAG_TYPE = "application/x-gantt-subtask";
 
-const GanttChart = () => {
-  const [tasks, setTasks] = useState(initialTaskData);
+const addDaysToDate = (date, days) => {
+  const [year, month, day] = date.split("-").map(Number);
+  const result = new Date(year, month - 1, day + days);
+  return [
+    result.getFullYear(),
+    String(result.getMonth() + 1).padStart(2, "0"),
+    String(result.getDate()).padStart(2, "0"),
+  ].join("-");
+};
+
+const GanttChart = ({ tasks, setTasks }) => {
   const { showToast } = useToast();
-  useEffect(() => {
-    const unsubscribe = onSnapshot(
-      collection(db, "tasks"),
-      (snapshot) => {
-        const data = snapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
-        setTasks(data.length ? data : initialTaskData);
-        showToast("Tasks fetched successfully!", "success");
-      },
-      (error) => {
-        console.error("Error fetching tasks:", error);
-        showToast("Error fetching tasks.", "error");
-      },
-    );
-    return () => unsubscribe();
-  }, []);
 
   const { startDay, endDay } = useMemo(() => {
     const allDates = [];
@@ -75,15 +53,117 @@ const GanttChart = () => {
     return { startDay: padded_start, endDay: padded_end };
   }, [tasks]);
 
+  const handleSubtaskDrop = async (date, event) => {
+    const draggedSubtask = event.dataTransfer.getData(SUBTASK_DRAG_TYPE);
+    if (!draggedSubtask) return;
+
+    let taskId;
+    let subtaskIndex;
+    try {
+      ({ taskId, subtaskIndex } = JSON.parse(draggedSubtask));
+    } catch (error) {
+      console.error("Invalid subtask drag data:", error);
+      showToast("Unable to schedule this subtask.", "error");
+      return;
+    }
+
+    const parentTask = tasks.find((task) => task.id === taskId);
+    const subtask = parentTask?.subTask?.[subtaskIndex];
+    if (!parentTask || !subtask) {
+      showToast("Unable to find this subtask.", "error");
+      return;
+    }
+
+    const durationDays =
+      subtask.startDate && subtask.endDate
+        ? Math.max(
+            1,
+            Math.round(
+              (new Date(subtask.endDate) - new Date(subtask.startDate)) /
+                (24 * 60 * 60 * 1000),
+            ) + 1,
+          )
+        : 1;
+    const updatedSubtask = {
+      ...subtask,
+      startDate: date,
+      endDate: addDaysToDate(date, durationDays - 1),
+    };
+    const updatedSubtasks = parentTask.subTask.map((item, index) =>
+      index === subtaskIndex ? updatedSubtask : item,
+    );
+
+    try {
+      if (parentTask.id) {
+        await updateTaskInFireStore(parentTask.id, {
+          subTask: updatedSubtasks,
+        });
+      }
+      setTasks((previousTasks) =>
+        previousTasks.map((task) =>
+          task.id === parentTask.id
+            ? { ...task, subTask: updatedSubtasks }
+            : task,
+        ),
+      );
+      showToast("Subtask scheduled successfully!", "success");
+    } catch (error) {
+      console.error("Failed to schedule subtask:", error);
+      showToast("Failed to schedule subtask.", "error");
+    }
+  };
+
+  const handleSubtaskProgressChange = async (
+    taskId,
+    subtaskIndex,
+    progress,
+  ) => {
+    const parentTask = tasks.find((task) => task.id === taskId);
+    if (!parentTask?.subTask?.[subtaskIndex]) return;
+
+    const updatedSubtasks = parentTask.subTask.map((subtask, index) =>
+      index === subtaskIndex ? { ...subtask, progress } : subtask,
+    );
+
+    setTasks((previousTasks) =>
+      previousTasks.map((task) =>
+        task.id === taskId ? { ...task, subTask: updatedSubtasks } : task,
+      ),
+    );
+
+    try {
+      await updateTaskInFireStore(taskId, { subTask: updatedSubtasks });
+      showToast("Subtask progress updated!", "success");
+    } catch (error) {
+      console.error("Failed to update subtask progress:", error);
+      showToast("Failed to update subtask progress.", "error");
+    }
+  };
+
   return (
     <div className="relative m-5 flex overflow-x-hidden border border-slate-300">
       <TaskList tasks={tasks} setTasks={setTasks} />
       <div className="relative w-[70%] overflow-x-auto">
-        <Timeline startDay={startDay} endDay={endDay} dayWidth={DAY_WIDTH} />
-        <ProgressBar tasks={tasks} startDay={startDay} dayWidth={DAY_WIDTH} />
+        <Timeline
+          startDay={startDay}
+          endDay={endDay}
+          dayWidth={DAY_WIDTH}
+          onDropDate={handleSubtaskDrop}
+        />
+        <ProgressBar
+          tasks={tasks}
+          startDay={startDay}
+          dayWidth={DAY_WIDTH}
+          onProgressChange={handleSubtaskProgressChange}
+        />
       </div>
     </div>
   );
+};
+
+GanttChart.propTypes = {
+  tasks: PropTypes.array.isRequired,
+  setTasks: PropTypes.func.isRequired,
 };
 
 export default GanttChart;
