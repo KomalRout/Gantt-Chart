@@ -1,11 +1,16 @@
-# Gantt Chart Application
+# Todo --Gantt Chart
 
 A modern, interactive Gantt chart application built with React and Vite for project and task management.
+
+<img src="./public/assets/todoimage.svg" alt="Todo Gantt Chart application preview" width="720" />
 
 ## Features
 
 - **Interactive Gantt Chart Visualization** - Visual timeline representation of tasks and project schedules
-- **Task Management** - Create, update, and manage tasks and sub-tasks with full CRUD operations
+- **Task Management** - Create, update, and manage tasks and subtasks with full CRUD operations
+- **Subtask Editing** - Edit or delete subtasks from the task list
+- **Subtask Scheduling** - Drag subtasks onto timeline dates
+- **Per-User Data** - Firestore tasks are isolated using the authenticated Firebase user
 - **Auto Schedule Adjustment** - Automatically cascade and shift dependent tasks when task dates change
 - **Task Status & Colors** - Organize tasks with custom status indicators and color coding
 - **User Authentication** - Secure login with Firebase Authentication
@@ -17,6 +22,7 @@ A modern, interactive Gantt chart application built with React and Vite for proj
 - **Progress Tracking** - Visual progress bars for task completion status
 - **Protected Routes** - Authentication-based access control to dashboard
 - **State Management** - Redux Toolkit for predictable and centralized state management
+- **Production Configuration** - Firebase Hosting and Vercel deployment support
 
 ## Tech Stack
 
@@ -47,6 +53,15 @@ A modern, interactive Gantt chart application built with React and Vite for proj
 npm install
 ```
 
+Copy the environment template and provide the Firebase Web app values:
+
+```bash
+cp .env.example .env
+```
+
+Required environment variables are listed in `.env.example`. Never place private
+Firebase service-account credentials or passwords in `VITE_*` variables.
+
 ### Development Server
 
 ```bash
@@ -71,6 +86,40 @@ npm run preview
 
 ```bash
 npm run lint
+```
+
+## Deployment
+
+### Vercel
+
+The repository includes `vercel.json` for Vite SPA routing and security headers.
+
+Configure these variables as Vercel **Config** variables for Production and Preview:
+
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_STORAGE_BUCKET`
+- `VITE_FIREBASE_MESSAGING_SENDER_ID`
+- `VITE_FIREBASE_APP_ID`
+- `VITE_FIREBASE_MEASUREMENT_ID`
+
+Then deploy through the Vercel dashboard or CLI:
+
+```bash
+npm install -g vercel
+vercel
+```
+
+Add the Vercel and custom domains to Firebase Authentication authorized domains.
+
+### Firebase Hosting
+
+The repository also includes `firebase.json` and `firestore.rules`.
+
+```bash
+npm run build
+firebase deploy --only firestore:rules,hosting
 ```
 
 ## Project Structure
