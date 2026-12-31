@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import TaskList from "./TaskList";
 import Timeline from "./Timeline";
 import ProgressBar from "./ProgressBar";
-import { useToast } from "../ToastContainer/ToastContext";
+import { useToast } from "../ToastContainer/toast";
 import { updateTaskInFireStore } from "../../services/taskService";
 
 const DAY_WIDTH = 34;
@@ -89,6 +89,17 @@ const GanttChart = ({ tasks, setTasks }) => {
       startDate: date,
       endDate: addDaysToDate(date, durationDays - 1),
     };
+
+    if (
+      (parentTask.startDate && updatedSubtask.startDate < parentTask.startDate) ||
+      (parentTask.endDate && updatedSubtask.endDate > parentTask.endDate)
+    ) {
+      showToast(
+        "Subtask dates must stay within the parent task range.",
+        "error",
+      );
+      return;
+    }
     const updatedSubtasks = parentTask.subTask.map((item, index) =>
       index === subtaskIndex ? updatedSubtask : item,
     );

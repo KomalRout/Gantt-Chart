@@ -12,13 +12,15 @@ import {
   getDeltaDays,
   shiftSubtasks,
 } from "../../utils/helpers/scheduleAdjustment";
-import { useToast } from "../ToastContainer/ToastContext";
+import { useToast } from "../ToastContainer/toast";
 
 const TaskList = ({ tasks, setTasks }) => {
   const [openNewTaskForm, setOpenNewTaskForm] = useState(false);
   const [taskId, setTaskId] = useState(null);
   const [openEditTaskForm, setOpenEditTaskForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  const [openEditSubtaskForm, setOpenEditSubtaskForm] = useState(false);
+  const [editingSubtask, setEditingSubtask] = useState(null);
   const autoScheduleEnabled = useSelector(
     (state) => state.tasks.autoScheduleEnabled,
   );
@@ -123,6 +125,59 @@ const TaskList = ({ tasks, setTasks }) => {
     }
   };
 
+  const handleEditSubtask = async (updatedSubtask) => {
+    if (!editingSubtask) return;
+    const { taskId, subtaskIndex } = editingSubtask;
+    const parentTask = tasks.find((task) => task.id === taskId);
+    if (!parentTask?.subTask) return;
+
+    const updatedSubtasks = parentTask.subTask.map((subtask, index) =>
+      index === subtaskIndex ? updatedSubtask : subtask,
+    );
+
+    try {
+      await updateTaskInFireStore(taskId, { subTask: updatedSubtasks });
+      setTasks((previousTasks) =>
+        previousTasks.map((task) =>
+          task.id === taskId ? { ...task, subTask: updatedSubtasks } : task,
+        ),
+      );
+      showToast("Subtask updated successfully!", "success");
+      setOpenEditSubtaskForm(false);
+      setEditingSubtask(null);
+    } catch (error) {
+      console.error("Failed to update subtask:", error);
+      showToast("Failed to update subtask.", "error");
+      throw error;
+    }
+  };
+
+  const handleDeleteSubtask = async (taskId, subtaskIndex) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this subtask?",
+    );
+    if (!confirmed) return;
+
+    const parentTask = tasks.find((task) => task.id === taskId);
+    if (!parentTask?.subTask) return;
+    const updatedSubtasks = parentTask.subTask.filter(
+      (_, index) => index !== subtaskIndex,
+    );
+
+    try {
+      await updateTaskInFireStore(taskId, { subTask: updatedSubtasks });
+      setTasks((previousTasks) =>
+        previousTasks.map((task) =>
+          task.id === taskId ? { ...task, subTask: updatedSubtasks } : task,
+        ),
+      );
+      showToast("Subtask deleted successfully!", "success");
+    } catch (error) {
+      console.error("Failed to delete subtask:", error);
+      showToast("Failed to delete subtask.", "error");
+    }
+  };
+
   return (
     <div className="h-screen w-[30%] border-r border-black/10 bg-white">
       <div className="h-[34px] w-full border-b border-black/10 bg-indigo-50 px-3 text-left text-sm font-medium text-slate-700">
@@ -202,7 +257,7 @@ const TaskList = ({ tasks, setTasks }) => {
             {task?.isOpen &&
               subTask?.map((item, subIndex) => (
                 <div
-                  className="flex h-[34px] w-full cursor-grab items-center justify-center border-b border-black/10 active:cursor-grabbing"
+                  className="flex h-[34px] w-full cursor-grab items-center justify-between border-b border-black/10 px-4 active:cursor-grabbing"
                   key={`subTask-${subIndex}`}
                   draggable
                   title="Drag this subtask onto a timeline date to schedule it"
@@ -217,9 +272,35 @@ const TaskList = ({ tasks, setTasks }) => {
                     event.dataTransfer.effectAllowed = "move";
                   }}
                 >
-                  <p className="text-sm text-slate-700">
+                  <p className="min-w-0 flex-1 truncate text-sm text-slate-700">
                     {item?.taskName || item?.subTaskName || "Untitled subtask"}
                   </p>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      aria-label="Edit subtask"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setEditingSubtask({
+                          taskId: task.id,
+                          subtaskIndex: subIndex,
+                        });
+                        setOpenEditSubtaskForm(true);
+                      }}
+                    >
+                      <img src="/assets/edit.svg" alt="" className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Delete subtask"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        handleDeleteSubtask(task.id, subIndex);
+                      }}
+                    >
+                      <img src="/assets/trash.svg" alt="" className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
           </div>
@@ -253,6 +334,30 @@ const TaskList = ({ tasks, setTasks }) => {
           onSave={(updatedTask) => handleEditTask(updatedTask)}
         />
       )}
+      {openEditSubtaskForm && editingSubtask && (
+        <NewTaskModal
+          title="Edit Subtask"
+          open={openEditSubtaskForm}
+          initialData={
+            tasks
+              .find((task) => task.id === editingSubtask.taskId)
+              ?.subTask?.[editingSubtask.subtaskIndex] || null
+          }
+          cancel={() => {
+            setOpenEditSubtaskForm(false);
+            setEditingSubtask(null);
+          }}
+          parentTaskRange={{
+            startDate: tasks.find(
+              (task) => task.id === editingSubtask.taskId,
+            )?.startDate,
+            endDate: tasks.find(
+              (task) => task.id === editingSubtask.taskId,
+            )?.endDate,
+          }}
+          onSave={(updatedSubtask) => handleEditSubtask(updatedSubtask)}
+        />
+      )}
     </div>
   );
 };
@@ -271,7 +376,7 @@ TaskList.propTypes = {
       isOpen: PropTypes.bool,
       subTask: PropTypes.arrayOf(
         PropTypes.shape({
-          id: PropTypes.string.isRequired,
+          id: PropTypes.string,
           taskName: PropTypes.string.isRequired,
           startDate: PropTypes.string,
           endDate: PropTypes.string,

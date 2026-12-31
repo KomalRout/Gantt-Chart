@@ -1,7 +1,23 @@
+import { useState } from "react";
 import { useLogin } from "./useLogin";
+import { useToast } from "../components/ToastContainer/toast";
 
 const Login = () => {
   const { loginWithGoogle } = useLogin();
+  const { showToast } = useToast();
+  const [isSigningIn, setIsSigningIn] = useState(false);
+
+  const handleLogin = async () => {
+    setIsSigningIn(true);
+    try {
+      await loginWithGoogle();
+    } catch (error) {
+      console.error("Google sign-in failed:", error);
+      showToast("Unable to sign in. Please try again.", "error");
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
 
   return (
     <div className="flex h-screen">
@@ -15,8 +31,9 @@ const Login = () => {
           all-in-one task management app.
         </p>
         <button
-          className="mt-6 flex items-center justify-center rounded-md bg-black px-6 py-3 text-white transition hover:bg-gray-800"
-          onClick={loginWithGoogle}
+          className="mt-6 flex items-center justify-center rounded-md bg-black px-6 py-3 text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
+          onClick={handleLogin}
+          disabled={isSigningIn}
         >
           <img
             src="/assets/google.svg"

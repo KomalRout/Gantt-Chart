@@ -2,7 +2,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { logoutUser } from "../../services/firebase";
 import { setUserDetails } from "../../appUserSlice";
-import { useToast } from "../ToastContainer/ToastContext";
+import { useToast } from "../ToastContainer/toast";
 import { useEffect, useRef, useState } from "react";
 
 const UserProfile = () => {

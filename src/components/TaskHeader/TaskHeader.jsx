@@ -4,7 +4,7 @@ import NewTaskModal from "../Tasks/NewTaskModal";
 import { useHandleTasks } from "../../hooks/useHandleTasks";
 import { useDispatch, useSelector } from "react-redux";
 import { setAutoScheduleEnabled } from "../slice/useTasksSlice";
-import { useToast } from "../ToastContainer/ToastContext";
+import { useToast } from "../ToastContainer/toast";
 import PropTypes from "prop-types";
 
 const TaskHeader = ({ setTasks }) => {

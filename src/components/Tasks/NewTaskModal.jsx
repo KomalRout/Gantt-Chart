@@ -74,18 +74,37 @@ export default function NewTaskModal({
       isFormValid: false,
     };
   });
+  const [saveError, setSaveError] = useState("");
 
   const handleFormAction = async (event) => {
     event.preventDefault();
+    setSaveError("");
+
+    if (!formState.taskName.trim()) {
+      setSaveError("Task name is required.");
+      return;
+    }
+    if (!formState.startDate || !formState.endDate) {
+      setSaveError("Start date and end date are required.");
+      return;
+    }
+    if (formState.endDate < formState.startDate) {
+      setSaveError("End date cannot be before start date.");
+      return;
+    }
+    if (!formState.assignees.trim()) {
+      setSaveError("At least one assignee is required.");
+      return;
+    }
 
     const task = {
       ...(isEditMode && { id: initialData.id }), // 👈 keep id for updates
-      taskName: formState.taskName,
+      taskName: formState.taskName.trim(),
       status: formState.status,
       startDate: formState.startDate,
       endDate: formState.endDate,
       description: formState.description,
-      assignees: formState.assignees,
+      assignees: formState.assignees.trim(),
       progress: formState.progress,
       priority: formState.priority,
       color: colors[formState.color],
@@ -94,18 +113,19 @@ export default function NewTaskModal({
       createdAt: initialData?.createdAt ?? new Date().toISOString(),
       ...(isEditMode && { updatedAt: new Date().toISOString() }),
     };
-    if (title !== "New Subtask") {
-      if (onSave) {
-        await onSave(task);
-      }
-    } else {
+    try {
+      if (isSubtaskForm) {
       // eslint-disable-next-line no-unused-vars
-      const { isOpen, subTask, ...taskWithoutOpenAndSubtask } = task;
-      if (onSave) {
-        await onSave(taskWithoutOpenAndSubtask);
+        const { isOpen, subTask, ...taskWithoutOpenAndSubtask } = task;
+        await onSave?.(taskWithoutOpenAndSubtask);
+      } else {
+        await onSave?.(task);
       }
+      cancel();
+    } catch (error) {
+      console.error("Failed to save task:", error);
+      setSaveError("Unable to save. Please check the details and try again.");
     }
-    cancel();
   };
 
   return (
@@ -144,6 +164,22 @@ export default function NewTaskModal({
       <DialogContent sx={{ p: 3 }}>
         {/* Form Grid */}
         <form onSubmit={handleFormAction}>
+          {saveError && (
+            <Box
+              role="alert"
+              sx={{
+                mb: 2,
+                borderRadius: "8px",
+                background: "#FEF2F2",
+                color: "#B91C1C",
+                px: 2,
+                py: 1.25,
+                fontSize: 13,
+              }}
+            >
+              {saveError}
+            </Box>
+          )}
           <Box
             sx={{
               display: "grid",

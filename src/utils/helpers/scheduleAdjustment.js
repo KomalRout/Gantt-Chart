@@ -1,5 +1,7 @@
 function shiftDate(dateStr, days) {
+  if (!dateStr) return dateStr;
   const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return dateStr;
   d.setDate(d.getDate() + days);
   return d.toISOString().split("T")[0];
 }

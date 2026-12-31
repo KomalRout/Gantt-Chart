@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getAuth } from "firebase/auth";
 import { useDispatch } from "react-redux";
 import { setUserDetails } from "./appUserSlice";
-import { useToast } from "./components/ToastContainer/ToastContext";
+import { useToast } from "./components/ToastContainer/toast";
 
 const useProtectedRoute = () => {
   const navigate = useNavigate();
@@ -18,6 +18,8 @@ const useProtectedRoute = () => {
           setUserDetails({
             displayName: user.displayName,
             photoUrl: user.photoURL,
+            uid: user.uid,
+            email: user.email,
           }),
         );
         showToast("Welcome to the dashboard!", "success");
@@ -26,6 +28,6 @@ const useProtectedRoute = () => {
       }
     });
     return () => unsubscribe();
-  }, [dispatch, navigate]);
+  }, [dispatch, navigate, showToast]);
 };
 export default useProtectedRoute;
