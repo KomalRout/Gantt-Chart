@@ -2,7 +2,17 @@
 
 A modern, interactive Gantt chart application built with React and Vite for project and task management.
 
-<img src="./public/assets/todoimage.svg" alt="Todo Gantt Chart application preview" width="720" />
+### Login
+
+<p align="center">
+  <img src="./public/assets/login-preview.png" alt="Login screen" width="720" />
+</p>
+
+### Dashboard
+
+<p align="center">
+  <img src="./public/assets/dashboard-preview.png" alt="Gantt chart dashboard" width="720" />
+</p>
 
 ## Features
 
